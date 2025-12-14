@@ -1,0 +1,77 @@
+﻿@model tpASP.Net.ViewModels.UpdateTodoViewModel
+@using tpASP.Net.Enums
+
+@{
+    ViewData["Title"] = "Modifier la Tâche";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="bi bi-pencil-square"></i> Modifier la Tâche #@Model.Id
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label asp-for="Libelle" class="form-label"></label>
+                            <input asp-for="Libelle" class="form-control" placeholder="Entrez le libellé de la tâche" />
+                            <span asp-validation-for="Libelle" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Entrez une description détaillée (optionnel)"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DateLimite" class="form-label"></label>
+                            <input asp-for="DateLimite" type="date" class="form-control" />
+                            <span asp-validation-for="DateLimite" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select">
+                                <option value="@((int)TodoStatus.TODO)">À faire</option>
+                                <option value="@((int)TodoStatus.DOING)">En cours</option>
+                                <option value="@((int)TodoStatus.DONE)">Terminée</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-warning text-dark">
+                                <i class="bi bi-check-circle"></i> Enregistrer les Modifications
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Attention :</strong> Les modifications seront enregistrées immédiatement après validation.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

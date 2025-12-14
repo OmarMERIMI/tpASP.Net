@@ -1,0 +1,78 @@
+﻿@model tpASP.Net.ViewModels.CreateTodoViewModel
+@using tpASP.Net.Enums
+
+@{
+    ViewData["Title"] = "Créer une Tâche";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> Créer une Nouvelle Tâche
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="Libelle" class="form-label"></label>
+                            <input asp-for="Libelle" class="form-control" placeholder="Entrez le libellé de la tâche" autofocus />
+                            <span asp-validation-for="Libelle" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Entrez une description détaillée (optionnel)"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DateLimite" class="form-label"></label>
+                            <input asp-for="DateLimite" type="date" class="form-control" />
+                            <span asp-validation-for="DateLimite" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle"></i> Date par défaut : @DateTime.Now.AddDays(7).ToString("dd/MM/yyyy")
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select">
+                                <option value="@((int)TodoStatus.TODO)" selected>À faire</option>
+                                <option value="@((int)TodoStatus.DOING)">En cours</option>
+                                <option value="@((int)TodoStatus.DONE)">Terminée</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Créer la Tâche
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Conseil :</strong> Utilisez un libellé clair et concis pour identifier facilement vos tâches.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,104 @@
+﻿@model tpASP.Net.ViewModels.TodoViewModel
+
+@{
+    ViewData["Title"] = "Supprimer la Tâche";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Confirmer la Suppression
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-octagon"></i>
+                        <strong>Attention !</strong> Êtes-vous sûr de vouloir supprimer cette tâche ? Cette action est irréversible.
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-file-text"></i> Détails de la Tâche
+                            </h5>
+                            <hr>
+
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <strong>ID :</strong>
+                                </div>
+                                <div class="col-md-9">
+                                    @Model.Id
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <strong>Libellé :</strong>
+                                </div>
+                                <div class="col-md-9">
+                                    @Model.Libelle
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <strong>Description :</strong>
+                                </div>
+                                <div class="col-md-9">
+                                    @(string.IsNullOrEmpty(Model.Description) ? "Aucune description" : Model.Description)
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <strong>Date Limite :</strong>
+                                </div>
+                                <div class="col-md-9">
+                                    <span class="badge bg-@Model.DateLimiteBadgeClass">
+                                        <i class="bi bi-calendar"></i>
+                                        @Model.DateLimite.ToString("dd/MM/yyyy")
+                                    </span>
+                                    @if (Model.IsExpired)
+                                    {
+                                        <span class="badge bg-danger ms-2">
+                                            <i class="bi bi-exclamation-triangle"></i> Expirée
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <strong>Statut :</strong>
+                                </div>
+                                <div class="col-md-9">
+                                    <span class="badge bg-@Model.StatusBadgeClass">
+                                        @Model.StatusText
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Delete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-trash"></i> Supprimer Définitivement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

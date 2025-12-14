@@ -1,0 +1,178 @@
+﻿@model List<tpASP.Net.ViewModels.TodoViewModel>
+@using tpASP.Net.Enums
+
+@{
+    ViewData["Title"] = "Liste des Tâches";
+    var todoCount = Model.Count(t => t.Status == TodoStatus.TODO);
+    var doingCount = Model.Count(t => t.Status == TodoStatus.DOING);
+    var doneCount = Model.Count(t => t.Status == TodoStatus.DONE);
+    var expiredCount = Model.Count(t => t.IsExpired);
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-4">
+                <i class="bi bi-list-check"></i> Mes Tâches
+            </h1>
+            <p class="text-muted">
+                <span class="badge bg-secondary">@todoCount à faire</span>
+                <span class="badge bg-warning">@doingCount en cours</span>
+                <span class="badge bg-success">@doneCount terminées</span>
+                <span class="badge bg-info">@Model.Count total</span>
+                @if (expiredCount > 0)
+                {
+                    <span class="badge bg-danger">@expiredCount expirées</span>
+                }
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Create" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> Nouvelle Tâche
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">Aucune tâche à afficher</h4>
+            <p>Commencez par créer votre première tâche!</p>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Créer une tâche
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12">
+                @if (doneCount > 0)
+                {
+                    <form asp-action="ClearCompleted" method="post" class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash"></i> Supprimer toutes les tâches terminées
+                        </button>
+                    </form>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Libellé</th>
+                                <th>Description</th>
+                                <th style="width: 150px;">Date Limite</th>
+                                <th style="width: 120px;">Statut</th>
+                                <th style="width: 250px;" class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var todo in Model.OrderBy(t => t.DateLimite))
+                            {
+                                <tr class="@(todo.Status == TodoStatus.DONE ? "table-success" : todo.IsExpired ? "table-danger" : "")">
+                                    <td>@todo.Id</td>
+                                    <td>
+                                        <strong class="@(todo.Status == TodoStatus.DONE ? "text-decoration-line-through" : "")">
+                                            @todo.Libelle
+                                        </strong>
+                                        @if (todo.IsExpired)
+                                        {
+                                            <br>
+                                
+                                            <span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Expirée</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small class="text-muted @(todo.Status == TodoStatus.DONE ? "text-decoration-line-through" : "")">
+                                            @(string.IsNullOrEmpty(todo.Description) ? "Aucune description" : todo.Description)
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@todo.DateLimiteBadgeClass">
+                                            <i class="bi bi-calendar"></i>
+                                            @todo.DateLimite.ToString("dd/MM/yyyy")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@todo.StatusBadgeClass">
+                                            @todo.StatusText
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            @if (todo.Status != TodoStatus.TODO)
+                                            {
+                                                <form asp-action="ChangeStatus" asp-route-id="@todo.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="newStatus" value="@((int)TodoStatus.TODO)" />
+                                                    <button type="submit" class="btn btn-sm btn-secondary" title="À faire">
+                                                        <i class="bi bi-list-task"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            @if (todo.Status != TodoStatus.DOING)
+                                            {
+                                                <form asp-action="ChangeStatus" asp-route-id="@todo.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="newStatus" value="@((int)TodoStatus.DOING)" />
+                                                    <button type="submit" class="btn btn-sm btn-warning" title="En cours">
+                                                        <i class="bi bi-hourglass-split"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            @if (todo.Status != TodoStatus.DONE)
+                                            {
+                                                <form asp-action="ChangeStatus" asp-route-id="@todo.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="newStatus" value="@((int)TodoStatus.DONE)" />
+                                                    <button type="submit" class="btn btn-sm btn-success" title="Terminée">
+                                                        <i class="bi bi-check-circle"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            <a asp-action="Edit" asp-route-id="@todo.Id" class="btn btn-sm btn-primary" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@todo.Id" class="btn btn-sm btn-danger" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+}

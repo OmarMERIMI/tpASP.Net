@@ -1,0 +1,76 @@
+﻿@model tpASP.Net.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Inscription";
+    Layout = "_LayoutAuth";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <i class="bi bi-person-plus-fill auth-icon"></i>
+            <h2 class="mt-3">Inscription</h2>
+            <p class="text-muted">Créez votre compte</p>
+        </div>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">
+                    <i class="bi bi-person"></i> @Html.DisplayNameFor(m => m.Username)
+                </label>
+                <input asp-for="Username" class="form-control" placeholder="Choisissez un nom d'utilisateur" autofocus />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">
+                    <i class="bi bi-envelope"></i> @Html.DisplayNameFor(m => m.Email)
+                </label>
+                <input asp-for="Email" class="form-control" placeholder="votre.email@exemple.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">
+                    <i class="bi bi-key"></i> @Html.DisplayNameFor(m => m.Password)
+                </label>
+                <input asp-for="Password" class="form-control" placeholder="Choisissez un mot de passe" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">
+                    <i class="bi bi-key-fill"></i> @Html.DisplayNameFor(m => m.ConfirmPassword)
+                </label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="Confirmez votre mot de passe" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="bi bi-person-check"></i> S'inscrire
+                </button>
+            </div>
+        </form>
+
+        <hr>
+
+        <div class="text-center">
+            <p class="mb-0">
+                Déjà inscrit ?
+                <a asp-action="Login" class="text-decoration-none">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
